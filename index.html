@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0D10" />
+  <meta name="description" content="Deteksi 4 kategori rambu lalu lintas secara real-time melalui kamera perangkat." />
+  <title>Kenali Rambu Disekitarmu</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🚦</span>
+      <div>
+        <h1>KenaliRambu</h1>
+        <p class="tagline">Real-time · Berjalan di perangkatmu</p>
+      </div>
+    </div>
+
+    <label class="switch" for="soundToggle" title="Suara (Text-to-Speech)">
+      <input type="checkbox" id="soundToggle" />
+      <span class="switch-track"><span class="switch-thumb"></span></span>
+      <span class="switch-label">Suara</span>
+    </label>
+  </header>
+
+  <main class="app">
+
+    <!-- ========== KAMERA ========== -->
+    <section class="card camera-card" aria-label="Tampilan kamera">
+      <div class="camera-wrap" id="cameraWrap">
+        <video id="video" playsinline muted autoplay></video>
+
+        <!-- Kotak pemandu (ROI) -->
+        <div class="roi" id="roi" aria-hidden="true">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <span class="scan-line"></span>
+          <span class="roi-hint">Arahkan rambu ke dalam kotak</span>
+        </div>
+
+        <!-- Placeholder saat kamera mati -->
+        <div class="camera-placeholder" id="placeholder">
+          <div class="placeholder-icon" aria-hidden="true">📷</div>
+          <p>Kamera belum aktif</p>
+          <small>Tekan <strong>Mulai kamera</strong> untuk memulai</small>
+        </div>
+
+        <div class="chip live-chip" id="liveChip" hidden>
+          <span class="dot"></span> Live
+        </div>
+        <div class="chip fps-chip" id="fpsChip" hidden>
+          <span id="fps">0 fps</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="button" id="btnToggle" class="btn btn-primary">
+          <span class="btn-icon" id="btnToggleIcon" aria-hidden="true">▶</span>
+          <span id="btnToggleLabel">Mulai kamera</span>
+        </button>
+        <button type="button" id="btnSwitch" class="btn btn-secondary" disabled>
+          <span class="btn-icon" aria-hidden="true">🔄</span>
+          <span>Ganti kamera</span>
+        </button>
+      </div>
+
+      <p id="statusText" class="status-text">Kamera mati</p>
+      <p id="errorBox" class="error-box" role="alert" hidden></p>
+    </section>
+
+    <!-- ========== HASIL DETEKSI ========== -->
+    <section class="card result-card" id="resultCard" data-class="none" aria-live="polite">
+      <div class="result-top">
+        <span class="badge" id="badge">Menunggu</span>
+        <span class="result-emoji" id="resultIcon" aria-hidden="true">🔍</span>
+      </div>
+
+      <h2 id="resultTitle">Tidak terdeteksi</h2>
+      <p id="resultDesc" class="result-desc">
+        Arahkan kamera ke rambu di dalam kotak
+      </p>
+
+      <div class="confidence">
+        <div class="confidence-head">
+          <span>Tingkat keyakinan</span>
+          <strong id="confValue">0%</strong>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="confBarWrap">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+      </div>
+
+      <!-- Skor tiap kelas -->
+      <ul class="scores" id="scores" aria-label="Skor tiap kategori">
+        <li data-class="larangan"><span class="swatch"></span><span class="name">Larangan</span><span class="val">0%</span></li>
+        <li data-class="peringatan"><span class="swatch"></span><span class="name">Peringatan</span><span class="val">0%</span></li>
+        <li data-class="perintah"><span class="swatch"></span><span class="name">Perintah</span><span class="val">0%</span></li>
+        <li data-class="petunjuk"><span class="swatch"></span><span class="name">Petunjuk</span><span class="val">0%</span></li>
+      </ul>
+    </section>
+
+    <!-- ========== RIWAYAT ========== -->
+    <section class="card history-card" aria-label="Riwayat deteksi">
+      <div class="history-head">
+        <h3>Riwayat deteksi</h3>
+        <button type="button" id="btnClearHistory" class="link-btn">Hapus</button>
+      </div>
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">Belum ada deteksi</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <small>Deteksi berbasis model Teachable Machine · Hasil bersifat perkiraan, bukan pengganti rambu resmi.</small>
+  </footer>
+
+  <!-- Canvas tersembunyi untuk pemrosesan piksel -->
+  <canvas id="canvas" hidden></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8/dist/teachablemachine-image.min.js"></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
